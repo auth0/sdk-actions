@@ -1,0 +1,23 @@
+name: Return the version from the .version file
+description: Reads the first line of the .version file and returns it as the version.
+
+inputs:
+  working-directory:
+    description: Directory containing the .version file, relative to the workspace.
+    default: './'
+
+outputs:
+  version:
+    description: The version read from the .version file.
+    value: ${{ steps.get_version.outputs.VERSION }}
+
+runs:
+  using: composite
+
+  steps:
+    - id: get_version
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        VERSION=$(head -1 .version)
+        echo "VERSION=${VERSION}" >> $GITHUB_OUTPUT
