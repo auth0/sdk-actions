@@ -1,0 +1,27 @@
+name: Return a boolean indicating if the version contains prerelease identifiers
+description: Returns true if the version contains a "beta" or "alpha" identifier, otherwise false.
+
+inputs:
+  version:
+    description: The version to inspect, e.g. 1.2.3 or 1.2.3-beta.1.
+    required: true
+
+outputs:
+  prerelease:
+    description: "'true' if the version is a prerelease, otherwise 'false'."
+    value: ${{ steps.get_prerelease.outputs.PRERELEASE }}
+
+runs:
+  using: composite
+
+  steps:
+    - id: get_prerelease
+      shell: bash
+      run: |
+        if [[ "${VERSION}" == *"beta"* || "${VERSION}" == *"alpha"* ]]; then
+          echo "PRERELEASE=true" >> $GITHUB_OUTPUT
+        else
+          echo "PRERELEASE=false" >> $GITHUB_OUTPUT
+        fi
+      env:
+        VERSION: ${{ inputs.version }}
