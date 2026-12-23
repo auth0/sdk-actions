@@ -1,0 +1,65 @@
+name: Lint the pull request title
+description: 'Fails if the pull request title does not follow the Conventional Commits format, <type>(<optional scope>): <subject>, where the subject does not end with a full stop. Titles starting with "Revert " are always allowed. Run it on a pull_request or pull_request_target event.'
+
+inputs:
+  types:
+    description: Comma-separated list of allowed types, e.g. feat,fix,docs. Each type may only contain lowercase letters, digits and "-".
+    default: 'feat,fix,docs,chore,build,refactor,test,ci,perf,revert'
+    required: false
+
+runs:
+  using: composite
+
+  steps:
+    - id: lint_pr_title
+      shell: bash
+      run: |
+        # Allow spaces around commas, e.g. "feat, fix".
+        TYPES_LIST=$(printf '%s' "${TYPES}" | sed -E 's/[[:space:]]*,[[:space:]]*/,/g; s/^[[:space:]]+|[[:space:]]+$//g')
+        if [[ ! "${TYPES_LIST}" =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
+          echo "::error::types must be a comma-separated list of lowercase words, e.g. feat,fix,docs"
+          exit 1
+        fi
+
+        if [[ -z "${PR_TITLE}" ]]; then
+          echo "::error::Could not get the pull request title. Run this action on a pull_request or pull_request_target event."
+          exit 1
+        fi
+
+        echo "Validating PR title: ${PR_TITLE}"
+
+        # GitHub's "Revert" button opens PRs titled 'Revert "<original title>"'.
+        if [[ "${PR_TITLE}" =~ ^[Rr]evert\  ]]; then
+          echo "PR title is a revert, skipping."
+          exit 0
+        fi
+
+        TYPES_PATTERN="${TYPES_LIST//,/|}"
+        PATTERN="^(${TYPES_PATTERN})(\(.*\))?!?: .*[^.]$"
+
+        if [[ "${PR_TITLE}" =~ ${PATTERN} ]]; then
+          echo "PR title is valid."
+          exit 0
+        fi
+
+        SEP="─────────────────────────────────────────────────"
+        cat <<EOF
+        ${SEP}
+         Expected format:  <type>(<optional scope>): <subject>
+         The subject must not end with a full stop.
+
+         Valid types:  ${TYPES_PATTERN//|/, }
+
+         Examples:
+           feat: add login with passkeys
+           fix(cache): correct token expiry edge case
+           ci: add PR title linting
+
+         Learn more: https://www.conventionalcommits.org
+        ${SEP}
+        EOF
+        echo "::error::PR title \"${PR_TITLE}\" does not follow the Conventional Commits format."
+        exit 1
+      env:
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        TYPES: ${{ inputs.types }}

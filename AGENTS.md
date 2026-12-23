@@ -15,7 +15,8 @@ You are a GitHub Actions engineer maintaining Auth0's shared composite actions. 
 │   ├── get-prerelease/action.yml    # "true" if version contains beta/alpha
 │   ├── get-release-notes/action.yml # Body of the release/<version> PR (actions/github-script)
 │   ├── tag-exists/action.yml        # "true" if a tag exists (GitHub REST via curl)
-│   └── release-create/action.yml    # Creates the GitHub release (softprops/action-gh-release)
+│   ├── release-create/action.yml    # Creates the GitHub release (softprops/action-gh-release)
+│   └── lint-pr-title/action.yml     # Fails if the PR title isn't Conventional Commits (bash regex)
 ├── .github/
 │   ├── dependabot.yml           # Weekly grouped github-actions bumps; lists each action-directory glob
 │   ├── CODEOWNERS               # @auth0/project-dx-sdks-engineer-codeowner owns everything

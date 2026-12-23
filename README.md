@@ -20,6 +20,7 @@ Reusable GitHub Actions for building and releasing Auth0 SDKs.
 | [`common/get-release-notes`](./common/get-release-notes/action.yml) | Returns the body of the pull request whose head branch is `release/<version>`. |
 | [`common/tag-exists`](./common/tag-exists/action.yml) | Returns `true` if the given tag already exists in the repository, otherwise `false`. |
 | [`common/release-create`](./common/release-create/action.yml) | Creates a GitHub release for the given tag and commit, with optional file attachments. |
+| [`common/lint-pr-title`](./common/lint-pr-title/action.yml) | Fails if the pull request title does not follow the [Conventional Commits](https://www.conventionalcommits.org/) format. |
 
 Each action's inputs and outputs are listed in its `action.yml` file.
 
